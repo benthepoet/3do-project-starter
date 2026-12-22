@@ -32,7 +32,7 @@ Then open `build/smoke/after.png` to see the game running.
    ```
    Set `NAME` in `project.mk`, then commit, push and open the pull request, as in [Workflow](#workflow).
 5. Once CI has run on that pull request, add a ruleset for `main` on GitHub: require a pull request and the `check` job, and block force pushes. The template doesn't bring one with it. The local hooks are only a reminder; the ruleset is the real protection. On GitHub Free, rulesets work only in public repos. A private repo needs a paid plan, or else only the hooks guard `main`.
-6. Replace the example in `src/`, `tests/` and `tools/emu/smoke.sh` with your game. Choose a licence, and see [Licences](#licences).
+6. Replace the example in `src/`, `tests/` and `tools/emu/smoke.sh` with your game. Choose your game's licence: see [Licences](#licences).
 
 ## Layout
 
@@ -170,9 +170,19 @@ More symptoms and causes are in [testing.md](.claude/skills/3do-dev/references/t
 
 ## Licences
 
-- `tools/emu/oprun.c` comes from [micropolis-3do](https://github.com/benthepoet/micropolis-3do) and is GPL-3.0-or-later. It's a test tool, and no part of it goes into your game.
-- The rest of the starter has no licence yet. Choose one before you publish it.
-- The devkit, its libraries and Portfolio OS belong to their owners.
+- **The starter is under the [MIT licence](LICENSE)**, except for the file below. MIT puts no limits on how you license your own game.
+- **`tools/emu/oprun.c` is GPL-3.0-or-later** ([text](tools/emu/COPYING)). It comes from [micropolis-3do](https://github.com/benthepoet/micropolis-3do). It's a test tool that runs on the PC, and no part of it goes into your game or onto the disc.
+
+Neither licence covers what the container brings in. None of it is in this repo:
+
+- **The devkit, its libraries and Portfolio OS belong to their owners, and parts of them are on every disc you build.** This repo gives you no right to distribute or sell those discs. That's a separate question, so get advice before you release one.
+- **The Opera emulator** has its own licence, which forbids commercial use without its owners' approval. Read `/opt/opera/LICENSE` in the container before using it for a commercial game. Its built-in boot ROM is GPL-2.0. Neither goes on the disc.
+
+For your own game:
+
+1. Move the starter's MIT text to another file, such as `LICENSE.starter`, and put your own licence in `LICENSE`.
+2. Update this section to match.
+3. Keep the MIT notice with the source, and include it with the built game too, for example in a text file on the disc. The game contains the starter's code for as long as you use any of it.
 
 ## Links
 
