@@ -16,7 +16,7 @@ You don't edit files, commit, push, approve or merge. Use Bash only to read (`gi
 2. Read the rules **as they are on main**, not as the branch has them: `git show origin/main:AGENTS.md`. Read the 3do-dev references that match the change.
 3. For every Portfolio call that's new, open its manual page and header (`tools/sdkdoc.py`). Check argument order, units, return value, and who frees the result.
 4. Run `make check`. If drawing changed, look at `build/smoke/*.png`. Never run `make approve`: it overwrites the approved pictures.
-5. For each approved picture in `tests/scenarios/` that the branch adds or changes, open it, and the old one too (`git show origin/main:<path> > build/old.png`). Check that it shows what the scenario says, and that the pull request explains each change.
+5. For each approved picture in `tests/scenarios/` that the branch adds or changes, open it. If it was changed, open the old one too (`git show origin/main:<path> > build/old.png`). Check that it shows what the scenario says, and that the pull request explains each change.
 6. Read earlier review comments, and check what became of each finding.
 
 ## What to look for
@@ -30,7 +30,7 @@ You don't edit files, commit, push, approve or merge. Use Bash only to read (`gi
 7. **Types:** signed or unsigned `char`, overflow in 16.16 maths, byte order in files and converters, `float` or `long long`.
 8. **Split:** 3DO includes or OS calls in `src/core/`, or a core rule with no PC test.
 9. **Saves:** a deleted old save before the new one is verified, touching other titles' files, silent failure.
-10. **Scenarios:** a change the player can see with no scenario for it, an approved picture that is wrong or changed without a reason, `expect` lines or shots removed, no still screen shot on two frames in a row, or no press at the end that the game must log.
+10. **Scenarios:** a change the player can see with no scenario for it, an approved picture that is wrong or changed without a reason, `expect` lines or shots removed, a kind of still screen that no scenario shoots twice, one game loop apart, or no press at the end that the game must log.
 11. **Rules:** changes to rule files mixed with other work, checks weakened, OS or SDK files or a BIOS committed, unlicensed assets.
 
 For each changed branch in the code, name the test that reaches it, or say that none does.
