@@ -22,16 +22,16 @@ Then open `build/smoke/after.png` to see the game running.
 
 ## Starting your own project
 
-1. This repo is a GitHub template. Press **Use this template** on its page, or run:
+1. This repo is a GitHub template. On its page, press **Use this template** and create your repo.
+2. If your `gh` login uses a fine-grained token, give it access to the new repo: write for Contents, Pull requests and Workflows, and read for Actions.
+3. Clone the repo and run `scripts/setup` in it. A clone doesn't turn the git hooks on, so do this in every fresh clone.
+4. `main` already has its first commit, so everything you change goes through a pull request, even the first change:
    ```sh
-   gh repo create my-game --private --template benthepoet/3do-project-starter --clone
-   cd my-game
+   scripts/worktree new chore/name-project
+   cd ../my-game-chore-name-project
    ```
-   The new repo starts with one commit on `main`, so all your changes, even the first, go through pull requests.
-2. Run `scripts/setup`. Git hooks aren't copied by a clone, so do this in every fresh clone.
-3. On GitHub, add a ruleset for `main`: require a pull request and the `check` job, and block force pushes. A template doesn't copy rulesets. The local hooks are a reminder; the ruleset is the real protection. GitHub lists `check` once CI has run.
-4. If your `gh` login uses a fine-grained token, give it access to the new repo: write for Contents, Pull requests and Workflows, and read for Actions.
-5. Make your first branch with `scripts/worktree new chore/name-project`, and set `NAME` in `project.mk`.
+   Set `NAME` in `project.mk`, then commit, push and open the pull request, as in [Workflow](#workflow).
+5. Once CI has run on that pull request, add a ruleset for `main` on GitHub: require a pull request and the `check` job, and block force pushes. The template doesn't bring one with it. The local hooks are only a reminder; the ruleset is the real protection. On GitHub Free, rulesets work only in public repos. A private repo needs a paid plan, or else only the hooks guard `main`.
 6. Replace the example in `src/`, `tests/` and `tools/emu/smoke.sh` with your game. Choose a licence, and see [Licences](#licences).
 
 ## Layout
