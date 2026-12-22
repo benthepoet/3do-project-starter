@@ -1,0 +1,181 @@
+# 3DO project starter
+
+A starting point for 3DO games written with AI agents. It gives you:
+
+- a small working program: a square you move with the D-pad,
+- a **Docker build** with [trapexit's 3do-devkit](https://github.com/trapexit/3do-devkit) and everything else pinned,
+- **tests** on the PC and in a headless 3DO emulator, so an agent can see what it made,
+- a **pull request workflow** with one branch and one worktree for each task,
+- a **3DO skill** that teaches agents how the machine works.
+
+## Quick start
+
+You need Docker, `git`, `make` and, for pull requests, the [GitHub CLI](https://cli.github.com) (`gh`). You don't need a compiler, Wine or a 3DO BIOS.
+
+```sh
+scripts/setup    # git hooks, and the container image (several minutes, once)
+make             # tests, then build/release/3do-starter.iso
+make check       # everything CI runs
+```
+
+Then open `build/smoke/after.png` to see the game running.
+
+## Starting your own project
+
+1. Copy this repo, or make it a GitHub template and use that.
+2. Set `NAME` in `project.mk`.
+3. Make the first commit on `main` and push it to an empty GitHub repo. The hooks allow this one push:
+   ```sh
+   git add -A && git commit -m "Start from 3do-project-starter"
+   gh repo create my-game --private --source . --push
+   ```
+4. On GitHub, add a ruleset for `main`: require a pull request and the `check` job, and block force pushes. The local hooks are a reminder. The ruleset is the real protection.
+5. Replace the example in `src/`, `tests/` and `tools/emu/smoke.sh` with your game. Choose a licence, and see [Licences](#licences).
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `src/core/` | Game logic. No 3DO code, so it's tested on the PC |
+| `src/platform/` | Display, input, sound, storage: all that touches the 3DO |
+| `src/main.c` | The main loop, joining the two |
+| `tests/` | PC tests. Each `test_*.c` is one program |
+| `disc/` | Files copied onto the disc. See [disc/README.md](disc/README.md) |
+| `project.mk` | The project's name and stack size |
+| `Makefile`, `build.mk` | `Makefile` forwards into the container, where `build.mk` does the work |
+| `container/` | The Docker image and the scripts that build and run it |
+| `tools/emu/` | The headless emulator runner and the smoke test |
+| `tools/sdkdoc.py` | Searches the 3DO SDK manuals |
+| `tools/armcc.sh` | Runs the compiler, and turns our warnings into errors |
+| `scripts/` | `setup` and `worktree` |
+| `AGENTS.md` | The rules agents follow. `CLAUDE.md` loads it |
+| `.claude/skills/3do-dev/` | The 3DO skill |
+| `.claude/agents/pr-reviewer.md` | The reviewer agent |
+| `.githooks/`, `.github/` | Guards for `main`, CI, and the pull request template |
+
+New `.c` files in `src/` or one directory below it are picked up by themselves.
+
+## Building
+
+Run `make` on the host. It starts the container and runs the same target there. The build refuses to run outside it.
+
+| Command | Does |
+| --- | --- |
+| `make` | PC tests, then the ISO |
+| `make iso` | The ISO only |
+| `make iso DEBUG=1` | Unoptimised, with stack checks, in `build/debug/` |
+| `make test` | PC tests |
+| `make smoke` | Boots the ISO in headless Opera, holds right, and checks that the square moved. Leaves a log and two pictures in `build/smoke/` |
+| `make repro` | Builds twice and requires identical ISOs |
+| `make lint` | Checks the shell scripts |
+| `make check` | All of the above except the debug build |
+| `make run` | Opens the ISO in RetroArch on your own machine. Needs RetroArch with the Opera core |
+| `make shell` | A shell in the container |
+| `make clean` | Deletes `build/` |
+
+For any other tool, use `container/run.sh`:
+
+```sh
+container/run.sh 3it to-cel --help
+container/run.sh python3 tools/sdkdoc.py DrawCels
+```
+
+### The container
+
+`container/Dockerfile` pins the base image by digest, the Debian packages by date, and the devkit and emulator by commit. The image's tag is a hash of that file, so changing it makes a new image, and an old one is never used by mistake. `container/run.sh` builds the image if it's missing.
+
+It holds:
+
+- the 3do-devkit: Norcroft ARM C 4.91, the Portfolio 2.5 libraries and headers, `3it`, `3dt`, `3ct`, `modbin`, all the manuals, and sample code,
+- the Opera emulator, with an open boot ROM built in,
+- gcc for the PC tests.
+
+It's an x86-64 image. On an Apple silicon Mac Docker has to emulate it, which is slower and hasn't been tried.
+
+**Don't push the image to a public registry.** It contains Portfolio OS and SDK files, and so does every ISO. This repo holds none of them, and CI uploads only logs and pictures.
+
+To update the devkit, change `DEVKIT_COMMIT` in its own pull request, then test on a real console.
+
+### Messages you can ignore
+
+`3dt pack` warns that `ns.privdevice`, `debugger.privfolio` and `what` have development signatures. They're debugging files from the devkit's base disc, not part of your program.
+
+## Workflow
+
+Each task gets one branch, one worktree and one pull request. Several agents can then work at once without getting in each other's way.
+
+```sh
+scripts/worktree new feat/title-screen
+cd ../3do-project-starter-feat-title-screen
+# work, commit, and check
+make check
+git push -u origin feat/title-screen
+gh pr create
+# review, fix, and the owner merges
+scripts/worktree done feat/title-screen
+```
+
+- `new` branches from the latest `main` into a directory beside this one.
+- `done` removes the worktree and the branch, but only if the work is in `main`. It recognises squash merges by asking GitHub.
+- `list` shows all worktrees.
+- Each worktree has its own `build/`. They share the container image.
+
+Who does what:
+
+| Role | Does |
+| --- | --- |
+| Agent | Builds the change, runs `make check`, opens the pull request |
+| `pr-reviewer` agent | Tries to find what's wrong, and reports. Never edits |
+| CI | Runs `make check` in the same container |
+| You | Decide, test on hardware, and merge |
+
+### With Claude Code
+
+Start `claude` in the repo and give it a task, such as "Add a title screen". `CLAUDE.md` loads the rules, and the skill loads itself for 3DO work. For a review, say "Run the pr-reviewer agent on PR 12".
+
+### With other agents
+
+`AGENTS.md` is plain Markdown that many tools read by themselves. The skill and the reviewer are Markdown too: point your tool at the files.
+
+## The 3DO skill
+
+[`.claude/skills/3do-dev/`](.claude/skills/3do-dev/SKILL.md) has the rules that matter most, and a reference for each topic: [CPU and memory](.claude/skills/3do-dev/references/cpu-and-memory.md), [graphics](.claude/skills/3do-dev/references/graphics.md), [storage](.claude/skills/3do-dev/references/storage.md), [audio](.claude/skills/3do-dev/references/audio.md), [Portfolio OS](.claude/skills/3do-dev/references/portfolio.md), [toolchain](.claude/skills/3do-dev/references/toolchain.md) and [testing](.claude/skills/3do-dev/references/testing.md). It's good reading for people too.
+
+Its main sources are marked in the text:
+
+- the **[3do-devkit development notes](https://github.com/trapexit/3do-devkit/tree/master/docs/devnotes)**, the community's collected knowledge. **Read these first.**
+- the original 3DO SDK manuals, also [online at 3dodev.com](https://3dodev.com/documentation),
+- measurements from a Micropolis port, many on a real FZ-1.
+
+When you learn something on real hardware, add it to the skill in a pull request.
+
+## Testing on a console
+
+Opera is close to the hardware, but it isn't the hardware. It undercharges for some drawing, and it has run a build that a real FZ-1 would not load. Before a release, and after changes to drawing, loading or the toolchain, run `build/release/<NAME>.iso` on a console from an optical drive emulator or a disc. The build signs it, as retail consoles need.
+
+## When something fails
+
+| Problem | Try |
+| --- | --- |
+| `permission denied` from Docker | Add yourself to the `docker` group, or use Docker Desktop |
+| `Undefined symbol '_dmul'`, `'_ll_mul'` at link | The code uses `float`, `double` or `long long`. The devkit has no support for them. Use fixed point |
+| `warnings are errors here` | Fix the warning above that line |
+| Smoke test fails | Read `build/smoke/log.txt` and look at the pictures |
+| `no commits on main` | Work on a branch: `scripts/worktree new <branch>` |
+| `git` fails inside the container | Expected in a worktree. Use `git` on the host |
+
+More symptoms and causes are in [testing.md](.claude/skills/3do-dev/references/testing.md).
+
+## Licences
+
+- `tools/emu/oprun.c` comes from [micropolis-3do](https://github.com/benthepoet/micropolis-3do) and is GPL-3.0-or-later. It's a test tool, and no part of it goes into your game.
+- The rest of the starter has no licence yet. Choose one before you publish it.
+- The devkit, its libraries and Portfolio OS belong to their owners.
+
+## Links
+
+- [3do-devkit](https://github.com/trapexit/3do-devkit) and its [development notes](https://github.com/trapexit/3do-devkit/tree/master/docs/devnotes)
+- [3dodev.com](https://3dodev.com): documentation, tools and file formats
+- [Portfolio OS source](https://github.com/trapexit/portfolio_os)
+- [Opera emulator](https://github.com/libretro/opera-libretro)
+- [The 3DO Community Discord](https://discord.com/invite/kvM9cQG)
