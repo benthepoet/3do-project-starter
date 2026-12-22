@@ -40,14 +40,14 @@ HDRS := $(sort $(wildcard src/*.h src/*/*.h))
 OBJS := $(SRCS:src/%.c=$(OUT)/obj/%.o) $(ASMS:src/%.s=$(OUT)/obj/%.s.o)
 MKS  := Makefile build.mk project.mk tools/armcc.sh
 
-.PHONY: all iso test smoke repro lint check clean FORCE
+.PHONY: all iso test smoke approve repro lint check clean FORCE
 
 all: test iso
 iso: $(ISO)
 
 # One after another, even under make -j: repro deletes what smoke uses.
 check:
-	@for t in lint test iso smoke repro; do $(MAKE) $$t || exit 1; done
+	@for t in lint test iso smoke repro; do $(MAKE) $$t SCENARIO= || exit 1; done
 
 # Every object depends on every header of ours: simple, and never stale.
 $(OUT)/obj/%.o: src/%.c $(HDRS) $(MKS)
@@ -87,14 +87,20 @@ build/tests/%: tests/%.c $(wildcard tests/*.h) $(CORE) $(HDRS) $(MKS)
 
 test: $(TESTS)
 	@set -e; for t in $(TESTS); do $$t; done
+	@python3 -B tools/emu/test_scenarios.py
 
 # Emulator test. gnu89, not c89: libretro.h needs the newer integer types.
 build/tools/oprun: tools/emu/oprun.c
 	@mkdir -p $(@D)
 	gcc -std=gnu89 -Wall -Wextra -Werror -O2 -I/opt/opera/include $< -o $@ -ldl
 
+SCENARIO :=
 smoke: $(ISO) build/tools/oprun
-	sh tools/emu/smoke.sh $(ISO) build/smoke
+	@python3 -B tools/emu/scenarios.py --only "$(SCENARIO)" $(ISO)
+
+# Saves the screens as the approved ones. Look at them first.
+approve: $(ISO) build/tools/oprun
+	@python3 -B tools/emu/scenarios.py --approve --only "$(SCENARIO)" $(ISO)
 
 repro:
 	@rm -rf build/release && $(MAKE) -s iso DEBUG= >/dev/null
@@ -103,7 +109,7 @@ repro:
 	@sha256sum -c build/repro.sum
 
 lint:
-	shellcheck container/*.sh scripts/* tools/*.sh tools/emu/*.sh .githooks/*
+	shellcheck container/*.sh scripts/* tools/*.sh .githooks/*
 
 clean:
 	rm -rf build

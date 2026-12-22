@@ -14,7 +14,7 @@
 
 #define HELD (ControlUp | ControlDown | ControlLeft | ControlRight)
 
-/* tools/emu/smoke.sh looks for these lines in the debug output. */
+/* tests/scenarios/ looks for these lines in the debug output. */
 #define LOG "game: "
 
 /* Report and stop. Err values are negative and name the exact failure. */
