@@ -22,15 +22,17 @@ Then open `build/smoke/after.png` to see the game running.
 
 ## Starting your own project
 
-1. Copy this repo, or make it a GitHub template and use that.
-2. Set `NAME` in `project.mk`.
-3. Make the first commit on `main` and push it to an empty GitHub repo. The hooks allow this one push:
+1. This repo is a GitHub template. On its page, press **Use this template** and create your repo. The steps below call it `my-game`; use your own name in its place.
+2. If your `gh` login uses a fine-grained token, give it access to the new repo: write for Contents, Pull requests and Workflows, and read for Actions.
+3. Clone the repo and run `scripts/setup` in it. A clone doesn't turn the git hooks on, so do this in every fresh clone.
+4. `main` already has its first commit, so everything you change goes through a pull request, even the first change:
    ```sh
-   git add -A && git commit -m "Start from 3do-project-starter"
-   gh repo create my-game --private --source . --push
+   scripts/worktree new chore/name-project
+   cd ../my-game-chore-name-project
    ```
-4. On GitHub, add a ruleset for `main`: require a pull request and the `check` job, and block force pushes. The local hooks are a reminder. The ruleset is the real protection.
-5. Replace the example in `src/`, `tests/` and `tools/emu/smoke.sh` with your game. Choose a licence, and see [Licences](#licences).
+   Set `NAME` in `project.mk`, then commit, push and open the pull request, as in [Workflow](#workflow).
+5. Once CI has run on that pull request, add a ruleset for `main` on GitHub: require a pull request and the `check` job, and block force pushes. The template doesn't bring one with it. The local hooks are only a reminder; the ruleset is the real protection. On GitHub Free, rulesets work only in public repos. A private repo needs a paid plan, or else only the hooks guard `main`.
+6. Replace the example in `src/`, `tests/` and `tools/emu/smoke.sh` with your game. Choose a licence, and see [Licences](#licences).
 
 ## Layout
 
