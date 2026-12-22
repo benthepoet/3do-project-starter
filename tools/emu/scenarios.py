@@ -15,9 +15,9 @@ A scenario is tests/scenarios/NAME.txt, one instruction a line:
 The expect lines must be all the "game: " lines that the game logs, in order:
 an extra or repeated line fails too.
 
-Frames count from power-on, 60 a second. Booting takes about 600. A run ends
-one second after the last press or shot. Runs repeat exactly, because the
-emulator's random seed is fixed and it doesn't read the real time.
+Frames count from power-on, 60 a second. The starter is running by frame 300.
+A run ends one second after the last press or shot. Runs repeat exactly,
+because the emulator's random seed is fixed and it doesn't read the real time.
 
 Each run leaves its log and pictures in build/smoke/. When a picture differs,
 NAME.LABEL.diff.png shows the changed pixels in white.
