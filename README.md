@@ -32,7 +32,7 @@ Then open `build/smoke/after.png` to see the game running.
    ```
    Set `NAME` in `project.mk`, then commit, push and open the pull request, as in [Workflow](#workflow).
 5. Once CI has run on that pull request, add a ruleset for `main` on GitHub: require a pull request and the `check` job, and block force pushes. The template doesn't bring one with it. The local hooks are only a reminder; the ruleset is the real protection. On GitHub Free, rulesets work only in public repos. A private repo needs a paid plan, or else only the hooks guard `main`.
-6. Replace the example in `src/`, `tests/` and `tools/emu/smoke.sh` with your game. Choose a licence, and see [Licences](#licences).
+6. Replace the example in `src/`, `tests/` and `tools/emu/smoke.sh` with your game. Choose your game's licence: see [Licences](#licences).
 
 ## Layout
 
@@ -170,9 +170,11 @@ More symptoms and causes are in [testing.md](.claude/skills/3do-dev/references/t
 
 ## Licences
 
-- `tools/emu/oprun.c` comes from [micropolis-3do](https://github.com/benthepoet/micropolis-3do) and is GPL-3.0-or-later. It's a test tool, and no part of it goes into your game.
-- The rest of the starter has no licence yet. Choose one before you publish it.
-- The devkit, its libraries and Portfolio OS belong to their owners.
+- **The starter is under the [MIT licence](LICENSE)**, except for the file below. You can build any game on it, open or closed, free or sold.
+- **`tools/emu/oprun.c` is GPL-3.0-or-later** ([text](tools/emu/COPYING)). It comes from [micropolis-3do](https://github.com/benthepoet/micropolis-3do). It's a test tool that runs on the PC, and no part of it goes into your game or onto the disc.
+- **The devkit, its libraries and Portfolio OS belong to their owners.** Neither licence covers them. They aren't in this repo, but they are in the container image and on every disc you build.
+
+For your own game, put your licence in `LICENSE`, and move the starter's MIT text to another file, such as `LICENSE.starter`. MIT asks you to keep that notice with the code you took from here.
 
 ## Links
 
