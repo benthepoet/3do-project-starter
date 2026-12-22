@@ -4,6 +4,8 @@ Sources: [N] devkit notes, [S] SDK manuals, [M] measured. See SKILL.md.
 
 Everything here is in the container. `make` on the host forwards into it. For anything else: `container/run.sh <command>`. Never install or run these tools on the host.
 
+The devkit is pinned in `container/Dockerfile`. At commit `54c277b`, the starter's release disc ran as expected on an FZ-1 (the owner's report, December 2026). After changing the commit, the flags or the disc build, that has to be tested again, so update this line with the result.
+
 ## The compiler: Norcroft ARM C 4.91
 
 - **C89.** No declarations after statements, no `stdint.h`, no `inline`. `armcc` lets `//` comments through, but the PC tests don't: use `/* */` everywhere. Fixed-width types are in `types.h`: `s32`, `u32`, `s16`, `u16`, `u8`.
@@ -28,7 +30,7 @@ Everything here is in the container. `make` on the host forwards into it. For an
 
 - The libc is 3DO's, with community changes, and it's incomplete: no `scanf` family, and limited `FILE` support. [N]
 - `sprintf` has no bounds check, and there is no `snprintf`. Size buffers for the worst case.
-- `kprintf` (`debug.h`) goes straight to the debug output, and is what the smoke test reads. `printf` output is buffered and may be lost in a crash. Neither belongs in a frame loop.
+- `kprintf` (`debug.h`) goes straight to the debug output, and is what the scenarios read. `printf` output is buffered and may be lost in a crash. Neither belongs in a frame loop.
 - An undefined `_dadd`, `_dmul`, `_ll_...` at link time means a `float`, `double` or `long long` crept in.
 
 ## C++

@@ -28,7 +28,7 @@ The 3DO is a 12.5 MHz ARM60 with no caches, no FPU and no divide instruction, 2 
 | Sound formats, instruments, music | [references/audio.md](references/audio.md) |
 | Items, errors, waiting, threads, input, timing | [references/portfolio.md](references/portfolio.md) |
 | Compiler flags, C dialect, C++, libraries, tools | [references/toolchain.md](references/toolchain.md) |
-| Opera, real hardware, debugging, measuring | [references/testing.md](references/testing.md) |
+| Scenarios and approved pictures, Opera, real hardware, debugging, measuring | [references/testing.md](references/testing.md) |
 
 ## The rules that matter most
 
@@ -63,7 +63,7 @@ The 3DO is a 12.5 MHz ARM60 with no caches, no FPU and no divide instruction, 2 
 ## Working method
 
 1. Put rules and maths in `src/core/`, with no 3DO includes, and test them on the PC (`make test`). Put hardware code in `src/platform/`.
-2. Run `make smoke` and **look at the pictures** in `build/smoke/`. A disc that boots can still draw nonsense.
+2. Add or update a scenario in `tests/scenarios/` for what the player sees, run `make smoke`, and **look at the pictures** in `build/smoke/`. Only then run `make approve`: approving a wrong picture makes the test pass. See [references/testing.md](references/testing.md).
 3. For anything that draws or runs each frame, measure the worst case before and after. See [references/testing.md](references/testing.md).
 4. Opera is not the console. It is close for CPU time, but it undercharges for blending and palette loads, and accepts builds that real hardware rejects. Say which one a result came from.
 
