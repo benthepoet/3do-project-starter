@@ -18,7 +18,7 @@ make             # tests, then build/release/3do-starter.iso
 make check       # everything CI runs
 ```
 
-Then open `build/smoke/move-right-moved.png` to see the game running.
+Then open `build/smoke/move-right.moved.png` to see the game running.
 
 ## Starting your own project
 
@@ -67,7 +67,7 @@ Run `make` on the host. It starts the container and runs the same target there. 
 | `make` | PC tests, then the ISO |
 | `make iso` | The ISO only |
 | `make iso DEBUG=1` | Unoptimised, with stack checks, in `build/debug/` |
-| `make test` | PC tests |
+| `make test` | PC tests, and the tests of the scenario runner |
 | `make smoke` | Plays every scenario in headless Opera, and compares the screens with the approved pictures. Leaves logs and pictures in `build/smoke/` |
 | `make approve` | Saves the current screens as the approved pictures |
 | `make repro` | Builds twice and requires identical ISOs |
@@ -160,29 +160,32 @@ A scenario plays the real disc in headless Opera, presses buttons, and checks wh
 ```
 # Hold right for half a second. The square moves 2 pixels a frame.
 shot 950 start
+shot 951 start-next
 press 1000:5:a
 press 1100:30:right
 press 1200:5:a
 shot 1250 moved
 
 expect game: ready
+expect game: pos 152 112
 expect game: pos 212 112
 ```
 
 | Line | Means |
 | --- | --- |
 | `press FRAME:LENGTH:BUTTONS` | Hold these buttons. Names: `up down left right a b c p x l r`, with commas between |
-| `shot FRAME LABEL` | The screen must match `<scenario>-LABEL.png`, pixel for pixel |
-| `expect TEXT` | The game must have logged this with `kprintf` |
+| `shot FRAME LABEL` | The screen must match `<scenario>.LABEL.png`, pixel for pixel |
+| `expect game: TEXT` | The game must log this line with `kprintf`. Together, the `expect` lines must be all the `game: ` lines it logs, in order |
 
 Frames count from power-on, 60 a second, and booting takes about 600. Runs repeat exactly, so any difference comes from a change to the game, the devkit or the emulator.
 
 To add one, write the file, run `make smoke SCENARIO=<name>`, and look at the new pictures in `build/smoke/`. If they're right, run `make approve SCENARIO=<name>` and commit them.
 
-When a picture differs, `make smoke` says how many pixels and where, and saves a `-diff.png` with the changes in white. If the change is what you wanted, approve it. The pull request then shows the old and new pictures side by side, so **look at them before you merge**: approving a wrong picture makes the test pass.
+When a picture differs, `make smoke` says how many pixels and where, and saves a `.diff.png` with the changes in white. If the change is what you wanted, approve it. The pull request then shows the old and new pictures side by side, so **look at them before you merge**: approving a wrong picture makes the test pass.
 
 - Take shots when the screen is still, or at a moment that always comes on the same frame. After a change to loading times, a shot of something moving will differ.
-- A scenario also fails if the game logs `game: FAILED`, as `check()` in `src/main.c` does.
+- For at least one still screen, take shots on two frames in a row. The display has two buffers, and a fault in one shows only on every other frame.
+- Start other debug output with something else than `game: `, and scenarios ignore it.
 - This compares what Opera draws. It can't show overscan, colours on a CRT, or frame times on a console.
 
 ## Testing on a console
@@ -196,7 +199,7 @@ Opera is close to the hardware, but it isn't the hardware. It undercharges for s
 | `permission denied` from Docker | Add yourself to the `docker` group, or use Docker Desktop |
 | `Undefined symbol '_dmul'`, `'_ll_mul'` at link | The code uses `float`, `double` or `long long`. The devkit has no support for them. Use fixed point |
 | `warnings are errors here` | Fix the warning above that line |
-| A scenario fails | Read its message, then `build/smoke/<scenario>-log.txt` and the pictures beside it. See [Emulator tests](#emulator-tests) |
+| A scenario fails | Read its message, then `build/smoke/<scenario>.log.txt` and the pictures beside it. See [Emulator tests](#emulator-tests) |
 | `no commits on main` | Work on a branch: `scripts/worktree new <branch>` |
 | `git` fails inside the container | Expected in a worktree. Use `git` on the host |
 

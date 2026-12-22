@@ -47,7 +47,7 @@ iso: $(ISO)
 
 # One after another, even under make -j: repro deletes what smoke uses.
 check:
-	@for t in lint test iso smoke repro; do $(MAKE) $$t || exit 1; done
+	@for t in lint test iso smoke repro; do $(MAKE) $$t SCENARIO= || exit 1; done
 
 # Every object depends on every header of ours: simple, and never stale.
 $(OUT)/obj/%.o: src/%.c $(HDRS) $(MKS)
@@ -87,6 +87,7 @@ build/tests/%: tests/%.c $(wildcard tests/*.h) $(CORE) $(HDRS) $(MKS)
 
 test: $(TESTS)
 	@set -e; for t in $(TESTS); do $$t; done
+	@python3 -B tools/emu/test_scenarios.py
 
 # Emulator test. gnu89, not c89: libretro.h needs the newer integer types.
 build/tools/oprun: tools/emu/oprun.c
