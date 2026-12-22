@@ -22,7 +22,7 @@ Then open `build/smoke/after.png` to see the game running.
 
 ## Starting your own project
 
-1. This repo is a GitHub template. On its page, press **Use this template** and create your repo.
+1. This repo is a GitHub template. On its page, press **Use this template** and create your repo. The steps below call it `my-game`; use your own name in its place.
 2. If your `gh` login uses a fine-grained token, give it access to the new repo: write for Contents, Pull requests and Workflows, and read for Actions.
 3. Clone the repo and run `scripts/setup` in it. A clone doesn't turn the git hooks on, so do this in every fresh clone.
 4. `main` already has its first commit, so everything you change goes through a pull request, even the first change:
