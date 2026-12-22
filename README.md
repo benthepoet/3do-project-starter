@@ -170,11 +170,19 @@ More symptoms and causes are in [testing.md](.claude/skills/3do-dev/references/t
 
 ## Licences
 
-- **The starter is under the [MIT licence](LICENSE)**, except for the file below. You can build any game on it, open or closed, free or sold.
+- **The starter is under the [MIT licence](LICENSE)**, except for the file below. MIT puts no limits on how you license your own game.
 - **`tools/emu/oprun.c` is GPL-3.0-or-later** ([text](tools/emu/COPYING)). It comes from [micropolis-3do](https://github.com/benthepoet/micropolis-3do). It's a test tool that runs on the PC, and no part of it goes into your game or onto the disc.
-- **The devkit, its libraries and Portfolio OS belong to their owners.** Neither licence covers them. They aren't in this repo, but they are in the container image and on every disc you build.
 
-For your own game, put your licence in `LICENSE`, and move the starter's MIT text to another file, such as `LICENSE.starter`. MIT asks you to keep that notice with the code you took from here.
+Neither licence covers what the container brings in. None of it is in this repo:
+
+- **The devkit, its libraries and Portfolio OS belong to their owners, and parts of them are on every disc you build.** This repo gives you no right to distribute or sell those discs. That's a separate question, so get advice before you release one.
+- **The Opera emulator** has its own licence, which forbids commercial use without its owners' approval. Read `/opt/opera/LICENSE` in the container before using it for a commercial game. Its built-in boot ROM is GPL-2.0. Neither goes on the disc.
+
+For your own game:
+
+1. Move the starter's MIT text to another file, such as `LICENSE.starter`, and put your own licence in `LICENSE`.
+2. Update this section to match.
+3. Keep the MIT notice with the source, and include it with the built game too, for example in a text file on the disc. The game contains the starter's code for as long as you use any of it.
 
 ## Links
 
