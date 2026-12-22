@@ -18,7 +18,7 @@ make             # tests, then build/release/3do-starter.iso
 make check       # everything CI runs
 ```
 
-Then open `build/smoke/after.png` to see the game running.
+Then open `build/smoke/move-right-moved.png` to see the game running.
 
 ## Starting your own project
 
@@ -32,7 +32,7 @@ Then open `build/smoke/after.png` to see the game running.
    ```
    Set `NAME` in `project.mk`, then commit, push and open the pull request, as in [Workflow](#workflow).
 5. Once CI has run on that pull request, add a ruleset for `main` on GitHub: require a pull request and the `check` job, and block force pushes. The template doesn't bring one with it. The local hooks are only a reminder; the ruleset is the real protection. On GitHub Free, rulesets work only in public repos. A private repo needs a paid plan, or else only the hooks guard `main`.
-6. Replace the example in `src/`, `tests/` and `tools/emu/smoke.sh` with your game. Choose your game's licence: see [Licences](#licences).
+6. Replace the example in `src/`, and `tests/`, including `tests/scenarios/`, with your game. Choose your game's licence: see [Licences](#licences).
 
 ## Layout
 
@@ -42,11 +42,12 @@ Then open `build/smoke/after.png` to see the game running.
 | `src/platform/` | Display, input, sound, storage: all that touches the 3DO |
 | `src/main.c` | The main loop, joining the two |
 | `tests/` | PC tests. Each `test_*.c` is one program |
+| `tests/scenarios/` | Emulator tests, each with its approved pictures |
 | `disc/` | Files copied onto the disc. See [disc/README.md](disc/README.md) |
 | `project.mk` | The project's name and stack size |
 | `Makefile`, `build.mk` | `Makefile` forwards into the container, where `build.mk` does the work |
 | `container/` | The Docker image and the scripts that build and run it |
-| `tools/emu/` | The headless emulator runner and the smoke test |
+| `tools/emu/` | The headless emulator, and the program that plays the scenarios |
 | `tools/sdkdoc.py` | Searches the 3DO SDK manuals |
 | `tools/armcc.sh` | Runs the compiler, and turns our warnings into errors |
 | `scripts/` | `setup` and `worktree` |
@@ -67,10 +68,11 @@ Run `make` on the host. It starts the container and runs the same target there. 
 | `make iso` | The ISO only |
 | `make iso DEBUG=1` | Unoptimised, with stack checks, in `build/debug/` |
 | `make test` | PC tests |
-| `make smoke` | Boots the ISO in headless Opera, holds right, and checks that the square moved. Leaves a log and two pictures in `build/smoke/` |
+| `make smoke` | Plays every scenario in headless Opera, and compares the screens with the approved pictures. Leaves logs and pictures in `build/smoke/` |
+| `make approve` | Saves the current screens as the approved pictures |
 | `make repro` | Builds twice and requires identical ISOs |
 | `make lint` | Checks the shell scripts |
-| `make check` | All of the above except the debug build |
+| `make check` | Everything CI runs: `lint`, `test`, `iso`, `smoke` and `repro` |
 | `make run` | Opens the ISO in RetroArch on your own machine. Needs RetroArch with the Opera core |
 | `make shell` | A shell in the container |
 | `make clean` | Deletes `build/` |
@@ -151,6 +153,38 @@ Its main sources are marked in the text:
 
 When you learn something on real hardware, add it to the skill in a pull request.
 
+## Emulator tests
+
+A scenario plays the real disc in headless Opera, presses buttons, and checks what's on the screen and in the debug log. Each is a text file in `tests/scenarios/`:
+
+```
+# Hold right for half a second. The square moves 2 pixels a frame.
+shot 950 start
+press 1000:5:a
+press 1100:30:right
+press 1200:5:a
+shot 1250 moved
+
+expect game: ready
+expect game: pos 212 112
+```
+
+| Line | Means |
+| --- | --- |
+| `press FRAME:LENGTH:BUTTONS` | Hold these buttons. Names: `up down left right a b c p x l r`, with commas between |
+| `shot FRAME LABEL` | The screen must match `<scenario>-LABEL.png`, pixel for pixel |
+| `expect TEXT` | The game must have logged this with `kprintf` |
+
+Frames count from power-on, 60 a second, and booting takes about 600. Runs repeat exactly, so any difference comes from a change to the game, the devkit or the emulator.
+
+To add one, write the file, run `make smoke SCENARIO=<name>`, and look at the new pictures in `build/smoke/`. If they're right, run `make approve SCENARIO=<name>` and commit them.
+
+When a picture differs, `make smoke` says how many pixels and where, and saves a `-diff.png` with the changes in white. If the change is what you wanted, approve it. The pull request then shows the old and new pictures side by side, so **look at them before you merge**: approving a wrong picture makes the test pass.
+
+- Take shots when the screen is still, or at a moment that always comes on the same frame. After a change to loading times, a shot of something moving will differ.
+- A scenario also fails if the game logs `game: FAILED`, as `check()` in `src/main.c` does.
+- This compares what Opera draws. It can't show overscan, colours on a CRT, or frame times on a console.
+
 ## Testing on a console
 
 Opera is close to the hardware, but it isn't the hardware. It undercharges for some drawing, and it has run a build that a real FZ-1 would not load. Before a release, and after changes to drawing, loading or the toolchain, run `build/release/<NAME>.iso` on a console from an optical drive emulator or a disc. The build signs it, as retail consoles need.
@@ -162,7 +196,7 @@ Opera is close to the hardware, but it isn't the hardware. It undercharges for s
 | `permission denied` from Docker | Add yourself to the `docker` group, or use Docker Desktop |
 | `Undefined symbol '_dmul'`, `'_ll_mul'` at link | The code uses `float`, `double` or `long long`. The devkit has no support for them. Use fixed point |
 | `warnings are errors here` | Fix the warning above that line |
-| Smoke test fails | Read `build/smoke/log.txt` and look at the pictures |
+| A scenario fails | Read its message, then `build/smoke/<scenario>-log.txt` and the pictures beside it. See [Emulator tests](#emulator-tests) |
 | `no commits on main` | Work on a branch: `scripts/worktree new <branch>` |
 | `git` fails inside the container | Expected in a worktree. Use `git` on the host |
 

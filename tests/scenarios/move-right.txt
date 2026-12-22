@@ -1,0 +1,10 @@
+# Hold right for half a second. The square moves 2 pixels a frame.
+shot 950 start
+press 1000:5:a
+press 1100:30:right
+press 1200:5:a
+shot 1250 moved
+
+expect game: ready
+expect game: pos 152 112
+expect game: pos 212 112

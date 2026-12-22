@@ -4,7 +4,8 @@
 #   make            PC tests, then the ISO
 #   make iso        build/release/<NAME>.iso
 #   make test       PC tests of src/core
-#   make smoke      boot the ISO in headless Opera and check it
+#   make smoke      play the scenarios in headless Opera and compare the screens
+#   make approve    save the current screens as the approved ones
 #   make repro      two clean builds must be byte-identical
 #   make check      everything CI runs
 #   make lint       shellcheck the scripts
