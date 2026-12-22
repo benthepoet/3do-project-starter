@@ -3,6 +3,8 @@
 press 1000:150:down,left
 press 1200:5:a
 shot 1250 corner
+press 1300:5:a
 
 expect game: ready
+expect game: pos 16 208
 expect game: pos 16 208

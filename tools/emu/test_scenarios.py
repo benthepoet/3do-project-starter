@@ -10,15 +10,17 @@ import os
 import struct
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 import scenarios
-from shot2png import H, W, read_png, write_png
+from shot2png import HEADER, SIGNATURE, H, W, chunk, read_png, write_png
 
 FAKE_OPRUN = """#!/usr/bin/env python3
 import json, sys
 plan = json.load(open("plan.json"))
 args = sys.argv[1:]
+json.dump(args, open("args.json", "w"))
 for option, value in zip(args[::2], args[1::2]):
     if option == "--log":
         open(value, "w").write(plan["log"])
@@ -90,6 +92,42 @@ class ScenariosTest(unittest.TestCase):
         self.check_fails(f"a: {W * H} pixels differ, in x 0 to 319, y 0 to 239")
         diff = read_png(scenarios.OUT / "one.a.diff.png")
         self.assertEqual(diff, b"\xff" * (W * H * 3))
+
+    def test_every_shot_of_every_scenario_counts(self):
+        for name in ("one", "two"):
+            self.scenario(name, "shot 5 a\nshot 6 b\nexpect game: ready\n")
+        self.plan(a=RED, b=RED)
+        self.approve()
+        for name in ("one", "two"):
+            for label in ("a", "b"):
+                with self.subTest(name=name, label=label):
+                    path = scenarios.SCENARIOS / f"{name}.{label}.png"
+                    good = path.read_bytes()
+                    write_png(path, bytes(W * H * 3))
+                    self.check_fails(f"{name}: FAILED\n  {label}: ")
+                    path.write_bytes(good)
+
+    def test_old_results_are_not_reused(self):
+        self.approve()
+        passed, text = self.run_it()
+        self.assertTrue(passed, text)
+        self.plan(other=RED)  # this run takes no picture "a"
+        self.check_fails("no picture was taken for a")
+        self.assertFalse((scenarios.OUT / "one.a.png").exists())
+
+    def test_what_oprun_is_told(self):
+        self.scenario("one", "press 7:3:a,left\npress 90:20:b\nshot 50 a\n")
+        self.plan(log="")
+        self.approve()
+        args = json.loads(Path("args.json").read_text())
+        pairs = list(zip(args[::2], args[1::2]))
+        self.assertEqual([v for k, v in pairs if k == "--press"],
+                         ["7:3:a,left", "90:20:b"])
+        self.assertEqual([v.split(":")[0] for k, v in pairs if k == "--shot"],
+                         ["50"])
+        self.assertIn(("--frames", "170"), pairs)  # 90 + 20 + 60
+        self.assertIn(("--iso", "game.iso"), pairs)
+        self.assertIn(("--wall-timeout", scenarios.WALL_LIMIT), pairs)
 
     def test_one_pixel_differs(self):
         self.approve()
@@ -165,7 +203,11 @@ class ScenariosTest(unittest.TestCase):
         path = scenarios.SCENARIOS / "one.a.png"
         good = path.read_bytes()
         wider = good[:16] + struct.pack(">I", 640) + good[20:]
-        for data in (b"", b"GIF89a", wider, good[:60]):
+        rows = bytes((1 + W * 3) * H)
+        filtered = b"\1" + rows[1:]
+        bodies = [SIGNATURE + HEADER + chunk(b"IDAT", zlib.compress(r))
+                  for r in (rows[:-1], filtered)]
+        for data in (b"", b"GIF89a", wider, good[:60], *bodies):
             with self.subTest(size=len(data)):
                 path.write_bytes(data)
                 self.check_fails("not written by this tool")

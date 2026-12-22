@@ -165,9 +165,11 @@ press 1000:5:a
 press 1100:30:right
 press 1200:5:a
 shot 1250 moved
+press 1300:5:a
 
 expect game: ready
 expect game: pos 152 112
+expect game: pos 212 112
 expect game: pos 212 112
 ```
 
@@ -185,8 +187,9 @@ When a picture differs, `make smoke` says how many pixels and where, and saves a
 
 - Take shots when the screen is still, or at a moment that always comes on the same frame. After a change to loading times, a shot of something moving will differ.
 - For at least one still screen, take shots on two frames in a row. The display has two buffers, and a fault in one shows only on every other frame.
+- End with a press that makes the game log something. A game that hung on the last screen would otherwise pass.
 - Start other debug output with something else than `game: `, and scenarios ignore it.
-- This compares what Opera draws. It can't show overscan, colours on a CRT, or frame times on a console.
+- This compares what Opera draws. It can't show overscan, colours on a CRT, or frame times on a console. It also misses flicker and tearing from drawing on the screen that is on show, because each shot is taken after the frame is drawn.
 
 ## Testing on a console
 
